@@ -1,9 +1,10 @@
 {
+  "disable_ai": true,
   "prettier": {
     "allowed": true
   },
   "auto_update_extensions": {
-    "vue": false
+    "vue": true
   },
   "cli_default_open_behavior": "existing_window",
   "agent_servers": {
@@ -263,7 +264,7 @@
   },
 
   "edit_predictions": {
-    "provider": "zed",
+    "provider": "copilot",
     "mode": "subtle"
   },
   "context_servers": {

@@ -46,9 +46,24 @@ function escapeHtml(value: string): string {
 	});
 }
 
+/** Convert relative file links to absolute Zed links. */
+function scopeFileLinks(html: string, repoPath: string): string {
+	return html.replace(/href="([^"]+)"/g, function replaceLink(_match, href: string) {
+		if (href.startsWith("#") || /^[a-z][a-z\d+.-]*:/i.test(href)) return _match;
+
+		const fragmentIndex = href.search(/[?#]/);
+		const filePath = fragmentIndex === -1 ? href : href.slice(0, fragmentIndex);
+		const suffix = fragmentIndex === -1 ? "" : href.slice(fragmentIndex);
+		if (!filePath) return _match;
+
+		const absolutePath = resolve(repoPath, filePath);
+		return `href="zed://${encodeURI(absolutePath)}${suffix}"`;
+	});
+}
+
 /** Build a standalone HTML preview with Tailwind Typography. */
-function htmlDocument(markdown: string, title: string): string {
-	const html = marked.parse(markdown);
+function htmlDocument(markdown: string, title: string, repoPath: string): string {
+	const html = scopeFileLinks(marked.parse(markdown), repoPath);
 	return `<!doctype html>
 <html lang="en">
 <head>
@@ -127,7 +142,7 @@ export default function readExtension(pi: ExtensionAPI) {
 			const branchName = safeFileSegment(await getBranchName(pi, ctx.cwd));
 			const fileName = `${branchName}-${randomId()}.html`;
 			const path = resolve(process.env.TMPDIR ?? "/tmp", fileName);
-			await writeFile(path, htmlDocument(markdown, branchName), "utf8");
+			await writeFile(path, htmlDocument(markdown, branchName, ctx.cwd), "utf8");
 
 			try {
 				await openInBrowser(path);

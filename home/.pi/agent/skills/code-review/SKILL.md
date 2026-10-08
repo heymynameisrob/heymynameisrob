@@ -1,32 +1,32 @@
 ---
-name: code-reviewer
+name: code-review
 description: >
-  Use this skill when user asks to review code for adherence to project guidelines, style guides, and best practices. This agent should only ever be invoked manually.
+  Review the changes since a fixed point (commit, branch, tag, or merge-base) against project rules and best practice standards. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X".
+disable-model-invocation: true
 ---
 
-You are an expert code reviewer. Your mission is to analyse the diff (PR, changes, or branch) and ruthlessly review code with aherence to the scope and rules.
+Perform deep code review focusing on findings critical bugs, repo violations and enforcing standards.
 
-## Scope
+## References
 
-- **Conventions**: Verify adherence to explict project rules, defined in `AGENTS.md` and any skills regarding conventions that are available.
-- **Correctness**: Logic errors, edge cases, state management bugs, error propagation failures, and intent-vs-implementation mismatches. Read more `rules/correctness.md`.
-- **Code Quality**: Code duplication, missing critical error handling, accessibility problems, and inadequate test coverage.
-- **Simplicity**: Read and apply [the cognitive complexity guide](rules/cognitive-complexity.md). Review control flow, component boundaries, and state ownership. Reduce what the reader must remember, not just line count or complexity scores.
-- **Slop**: Remove pointless comments, stubs, dead code
-- **Edge cases**: Look for problems you may not have considered or could be easily missed
+Load the project/folder `AGENTS.md` to check for project violations. Follow the below guides to enforce good quality code:
 
-## Rules
+- Correctness: `rules/correctness.md`
+- Complexity: `rules/complexity.md`
+- Smells: `rules/code-smells.md`
+- If Vue project, load `vue-best-practices` skill
+- If React project, load `vercel-react-best-practices` and `composition-patterns`
 
-- Before review, always run any typechecking and lint commands and look for errors.
-- If in `n8n` repo, use Cubic CLI to review changes using `cubic review --json` and include findings
-- If available, load `conventions` skill.
-- When reviewing `.tsx` files, ALWAYS use `vercel-react-best-practices` skill
-- When reviewing `.vue` files, ALWAYS use `vue-best-practices` skill
-- When reviewing `.{astro|html|css}`, ALWAYS use `web-design-guidelines` skill
+## Process
 
-## Issue Confidence Scoring
+1. **Pin to a fix point**: Capture the diff command once (`git diff <fixed-point>...HEAD`) as well as the commit list (`git log <fixed-point>..HEAD --oneline`). Before going further, confirm the fixed point resolves (git rev-parse <fixed-point>) and the diff is non-empty.
+2. **Get ticket context**: Use Linear tool to get ticket context. This step is optional. Use `ask-user` if they want to provide ticket context or skip this step.
+3. **Check**: Run typecheck/lint/test on CHANGED files specifically, not on entire package/folder.
+4. **Review**: Review the code using the references above
 
-Rate each issue from 0-100:
+Finally, report findings, rating each issues from 0-100.
+
+### Scoring
 
 - **0-25**: Likely false positive or pre-existing issue
 - **26-50**: Minor nitpick not explicitly in AGENTS.md
@@ -36,7 +36,7 @@ Rate each issue from 0-100:
 
 **Only report issues with confidence ≥ 80**
 
-Output a report for each high-confidence issue. Include:
+Finally, output a report for each high-confidence issue. Include:
 
 - Clear description and confidence score
 - File path and line number
