@@ -9,13 +9,15 @@ Perform deep code review focusing on findings critical bugs, repo violations and
 
 ## References
 
-Load the project/folder `AGENTS.md` to check for project violations. Follow the below guides to enforce good quality code:
+Load the project/folder `AGENTS.md` to check for project violations. Refer to the below to enforce good quality code:
 
 - Correctness: `rules/correctness.md`
 - Complexity: `rules/complexity.md`
 - Smells: `rules/code-smells.md`
-- If Vue project, load `vue-best-practices` skill
-- If React project, load `vercel-react-best-practices` and `composition-patterns`
+- Blast Radius: `rules/blast-radius.md`
+- If `.ts` changes, load `ts-best-practices` skill
+- If `.vue` changes, load `vue-best-practices` skill
+- If `.tsx` changes, load `vercel-react-best-practices` and `composition-patterns`
 
 ## Process
 

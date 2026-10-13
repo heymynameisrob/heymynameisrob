@@ -3,7 +3,6 @@ brew "fd"
 brew "git"
 brew "node"
 brew "opencode"
-brew "stow"
 brew "wrk"
 brew "yarn"
 

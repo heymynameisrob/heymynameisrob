@@ -2,6 +2,7 @@
 name: component-benchmark
 description: >-
   Creates focused component performance benchmarks. Use when the user asks to benchmark a UI component, add a .bench test, stress-test rendering, compare performance before/after a change, or investigate component scaling limits.
+disable-model-invocation: true
 ---
 
 # Component benchmark workflow
@@ -58,7 +59,7 @@ Pick scenarios based on component behavior:
 
 ## Report template
 
-~~~markdown
+````markdown
 ## Benchmark report
 
 Command:
@@ -70,14 +71,14 @@ Command:
 ### Scenarios
 
 | Scenario | Input sizes | Notes |
-|---|---:|---|
-| ... | ... | ... |
+| -------- | ----------: | ----- |
+| ...      |         ... | ...   |
 
 ### Results
 
 | Scenario | Small | Medium | Large |
-|---|---:|---:|---:|
-| ... | ... | ... | ... |
+| -------- | ----: | -----: | ----: |
+| ...      |   ... |    ... |   ... |
 
 ### Interpretation
 
@@ -91,7 +92,7 @@ Command:
 ### Verification
 
 - `<unit test command>`: passed/failed
-~~~
+````
 
 ## Guardrails
 

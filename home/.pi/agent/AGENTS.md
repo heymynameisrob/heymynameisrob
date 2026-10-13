@@ -3,10 +3,11 @@
 - ALWAYS ALWAYS communicate in ASD-STE100 / Simplified Technical English. Limit use of jargon and AI slop.
 - Always use JSDoc style comments, never //
 - Always remove \*.log files created from lint or typecheck after you're done
-- Don't use sub-agents, unless instructed by the user or skill
+- Use firecrawl mcp to scrape or interact with the web
 - Dont run typecheck, lint, or tests unless instructed by the user or skill
 - When proposing a solution, suggest something you may not have initially thought of
 - Prefer named functions over arrow functions, unless they are nested or callbacks
+- To create a new Vue component, run `~/.config/n8n/vue-component.sh ComponentName` from the target directory. Use `~/.config/n8n/vue-component-types.sh ComponentName` to add a separate props interface file. These scripts open the component in Zed.
 - NEVER WRITE PYTHON/NODE in bash. Use codemode to write code.
 
 ### Function examples

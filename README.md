@@ -1,91 +1,87 @@
-# dotfiles
+# heymynameisrob
 
-Personal macOS and Pi development configuration. This repository is the source of truth for authored configuration. GNU Stow links files from `home/` into `$HOME`.
+Personal macOS and Pi machine starter. Use this repository to install packages and copy an initial configuration. Files in `$HOME` are independent local files, not links to this repository. Local edits do not change the repository, and repository edits do not change your machine unless you run `setup copy` again.
 
 ## Structure
 
 ```text
 .
-├── dot                       Management command
+├── setup                       Setup and copy command
+├── setup.sh                  Compatibility wrapper for setup init
 ├── home/                     Mirrors the home directory
-│   ├── .claude/              Claude configuration
 │   ├── .config/              Application configuration
 │   ├── .pi/agent/            Pi package, extensions, skills, prompts, and themes
-│   ├── .bash_profile
 │   └── .gitconfig
 └── packages/Brewfile         Homebrew packages and applications
 ```
 
-Pi source and dotfiles now have one owner. The former `pi-config` package is stored at `home/.pi/agent/`. Authentication, sessions, logs, caches, and other generated Pi state must not be committed.
+The former `pi-config` package is stored at `home/.pi/agent/`. Pi dependencies and installed resources belong in the local `~/.pi/agent`, not in this repository. Authentication, sessions, logs, caches, and other generated Pi state must not be committed.
 
-The active OpenCode configuration remains unmanaged because it contains a local credential. `examples/opencode.json` is a sanitized reference that reads `CONTEXT7_API_KEY` from the environment.
+The active OpenCode configuration remains excluded because it contains a local credential. `examples/opencode.json` is a sanitized reference that reads `CONTEXT7_API_KEY` from the environment.
 
-## First migration
+## Start a machine
 
-The old repositories and active home files can contain different versions. Do not run `dot stow` until conflicts are reviewed.
-
-```bash
-cd ~/code/dotfiles
-./dot check-stow
-```
-
-For each reported conflict:
-
-1. Compare the active file with its source under `home/`.
-2. Keep the required content in the repository source.
-3. Back up and remove the active regular file.
-4. Run `./dot check-stow` again.
-
-When no unexpected conflicts remain:
+Install Homebrew first. macOS Ruby is also required for the copy command. Review the package list and configuration before use. Back up local configuration that you want to keep: matching files will be overwritten.
 
 ```bash
-./dot stow
-./dot pi
-./dot doctor
+cd ~/code/heymynameisrob
+./setup copy --dry-run
+./setup init
 ```
 
-Keep `~/code/pi-config` unchanged until Pi starts correctly and all resources are available from `~/.pi/agent`.
+`init` installs Homebrew packages, copies configuration, runs `npm ci` in the local `~/.pi/agent`, registers that local Pi package, and runs `doctor`. `setup.sh` remains a wrapper for `setup init`. No installation or copy command pulls repository changes or creates repository links.
 
-Remove any old `PI_CODING_AGENT_DIR` entry that points to `~/code/pi-config/.pi`. Pi should use its normal `~/.pi/agent` directory after migration.
+You can run each step separately. Copying is optional if you only want packages:
+
+```bash
+./setup packages
+./setup copy --dry-run
+./setup copy
+./setup pi
+./setup doctor
+```
+
+`setup pi` requires a local Pi package with its lockfile. Run `setup copy` first on a new machine. Pi must also be installed and available on your PATH for `doctor` to pass.
+
+Remove any old `PI_CODING_AGENT_DIR` entry that points to `~/code/pi-config/.pi`. Pi should use its normal `~/.pi/agent` directory. Keep the old repository until the local Pi configuration works.
 
 ## Commands
 
 ```text
-dot init        Install Brew packages, Pi dependencies, and links
-dot update      Pull and refresh packages, dependencies, and links
-dot packages    Install packages from packages/Brewfile
-dot pi          Install Pi dependencies with npm ci
-dot sync        Apply repository files without removing unmanaged home files
-dot sync-pi     Compatibility alias for dot sync
-dot stow        Link home/ into $HOME
-dot unstow      Remove repository-managed links
-dot check-stow  report conflicts without changing files
-dot doctor      Check tools, old Pi paths, and link status
+setup init             Install Brew packages, copy configuration, and configure local Pi
+setup copy [--dry-run] Copy home/ files to matching paths in $HOME
+setup packages         Install packages from packages/Brewfile
+setup pi               Run npm ci and register the local ~/.pi/agent package
+setup doctor           Check tools, old Pi paths, and local Pi files
+setup help             Show command help
 ```
+
+The old `stow`, `unstow`, `check-stow`, `sync`, `sync-pi`, and `update` commands have been removed. This is a machine starter, not an ongoing linked configuration system.
+
+## Copy behavior
+
+`setup copy` adds new files and overwrites matching files with regular, independent copies. It never deletes destination-only files. Directory/file conflicts stop the command rather than remove existing directories or files. `--dry-run` checks paths and lists planned copies and link conversions without changing files.
+
+Existing file links at matching paths are replaced, not written through. Existing directory links into this repository are converted to local directories before copying. Their contents are preserved, including files that are not part of the copy set. Nested repository links are also converted to local contents. Unrelated links within preserved contents are retained, but a directory link outside this repository on a required copy path stops the command with a message. Replace that link with a local directory before trying again.
+
+The command checks path conflicts before making changes. Files are replaced through temporary files in the destination directory, so an existing link or hard link cannot cause an overwrite in the repository. The whole operation is not a transaction; an I/O error can stop it after some files have been copied. Do not edit the source or destination while copying.
+
+Source links are skipped. Dependencies, known secret files, and generated state are excluded: `node_modules`, `.git`, caches, logs, sessions, history, build output, database files, backup files, `.env*`, `.npmrc`, known authentication files, Pi settings and todos, `.zshrc`, `.claude`, OpenCode configuration, and Zed prompts. These exclusions apply to source copying; link conversion preserves existing directory contents. Filename exclusions cannot detect credentials embedded in other files. Review new source files before copying or committing them.
 
 ## Adding configuration
 
-Place a file under `home/` at the same relative path that it uses under `$HOME`.
-
-Examples:
+Place a regular file under `home/` at the same relative path that it uses under `$HOME`.
 
 ```text
+home/.config/hunk/config.toml -> ~/.config/hunk/config.toml
 home/.config/ghostty/config  -> ~/.config/ghostty/config
 home/.config/zed/keymap.json -> ~/.config/zed/keymap.json
 home/.pi/agent/skills/       -> ~/.pi/agent/skills/
 ```
 
-Run `./dot check-stow` and then `./dot stow`.
+Hunk uses the `milos-dark` theme in `home/.config/hunk/config.toml`. Its interface and syntax colors come from `home/.config/zed/themes/milos-dark.json`. Diff backgrounds blend the added and deleted colors with the editor background because Hunk requires six-digit hex colors. The theme inherits unspecified syntax scopes from `github-dark-default`. See the [Hunk theme documentation](https://www.hunk.dev/docs/configure/themes/).
 
-Apply repository files to the home directory and replace conflicting managed files with links:
-
-```bash
-./dot sync
-```
-
-The repository is the source of truth. The command only changes paths that have a corresponding file under `home/`. It does not remove other files from the home directory. Backup files and Zed's `prompts` directory are ignored. `./dot sync-pi` remains as a compatibility alias for `./dot sync`.
-
-The complete `extensions`, `prompts`, and `skills` directories under `~/.pi/agent` link to their matching directories under `home/.pi/agent`. Content installed by Pi on this machine is therefore created directly in the repository. Review and commit new authored files after installation. Generated `node_modules` content and known Cubic runtime skill links remain ignored by Git.
+Run `./setup copy --dry-run`, then `./setup copy` when you want to apply these files. Local changes are not copied back. If a local edit should become part of the starter, copy it into the repository yourself and review the diff.
 
 ## Secrets and runtime state
 
