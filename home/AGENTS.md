@@ -14,14 +14,14 @@
 - **Prefer** using `firecrawl` mcp to scrape or interact with the web. Use cURL if not available.
 
 ### General coding
-- Components should be deep (small interface + lots of implementation) rather than shallow (large interface + little implementation)
-- A component can have internal boundaries (private to its implementation, used by its own tests).
-- The interface is the test surface. Callers and tests cross the same boundary. If you want to test past the interface, the component is probably the wrong shape.
-- One adapter means a hypothetical boundary. Two adapters means a real one. Don't introduce a boundary unless something actually varies across it.
-- Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. When writing tests, confirm with user the boundarys and intended behaviour to test.
+- Modules should be deep (small interface + lots of implementation) rather than shallow (large interface + little implementation)
+- A Module can have internal seams (private to its implementation, used by its own tests).
+- The interface is the test surface. Consumers and tests use the same interface. If you want to test past the interface, the Module probably has the wrong interface.
+- One adapter means a hypothetical seam. Two adapters means a real one. Don't introduce a seam unless something actually varies across it.
+- Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. When writing tests, confirm with user the seams and intended behaviour to test.
 
 ### Typescript/Vue/React
-- **Must** used named functions for top level functions. Arrow functions for callbacks or nested functions.
+- **Must** use named functions for top level functions. Arrow functions for callbacks or nested functions.
 - **Consider** variant props over boolean ones where possible
 - **Consider** `<name>.<scope>.ts` for separate files (e.g `Input.types.ts` or `Input.utils.ts`)
 - **Use** `ts-anti-slop` skill when working in `.ts` files
@@ -32,7 +32,7 @@
 ### Commit Messages
 - Keep commit messages to one line
 - Limit the line to 75 characters
-- Always write in lowecase
+- Always write in lowercase
 - Do not end the subject line with a period
 - Use the imperative mood in the subject line
 - Use the message to explain what and why vs. how
