@@ -41,10 +41,17 @@ end
 
 def excluded?(relative)
   parts = relative.split('/')
-  return true if parts.any? { |part| %w[node_modules .git .cache cache caches logs sessions history mcp-auth .next dist build coverage].include?(part) }
+  # The desktop theme plugin ships its built bundle, so keep that one dist directory.
+  desktop_plugin = relative.start_with?('.config/opencode/plugins/')
+  return true if parts.any? { |part| %w[node_modules .git .cache cache caches logs sessions history mcp-auth .next build coverage].include?(part) }
+  return true if parts.include?('dist') && !desktop_plugin
   return true if parts.any? { |part| part.start_with?('.env') || part.match?(/backup|\.bak$|\.old$|\.log$|\.db(?:-shm|-wal)?$|\.sw[op]$|~$/i) }
   return true if %w[.DS_Store .npmrc auth.json mcp-auth.json mcp-cache.json mcp-npx-cache.json credentials.json].include?(parts.last)
   return true if parts.last.match?(/\.(pem|key|p12|pfx)$/i)
+  # OpenCode themes and plugins are safe to copy; the rest of its configuration holds credentials.
+  if relative == '.config/opencode' || (parts[0] == '.config' && parts[1] == 'opencode' && %w[themes plugins].include?(parts[2]))
+    return false
+  end
   return true if relative == '.zshrc' || relative.start_with?('.ssh/', '.claude/', '.config/opencode/', '.config/zed/prompts/', '.pi/todos/')
   relative == '.pi/agent/settings.json'
 end

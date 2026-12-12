@@ -17,7 +17,7 @@ Personal macOS and Pi machine starter. Use this repository to install packages a
 
 The former `pi-config` package is stored at `home/.pi/agent/`. Pi dependencies and installed resources belong in the local `~/.pi/agent`, not in this repository. Authentication, sessions, logs, caches, and other generated Pi state must not be committed.
 
-The active OpenCode configuration remains excluded because it contains a local credential. `examples/opencode.json` is a sanitized reference that reads `CONTEXT7_API_KEY` from the environment.
+The active OpenCode configuration file remains excluded because it contains a local credential. `examples/opencode.json` is a sanitized reference that reads `CONTEXT7_API_KEY` from the environment. OpenCode themes (`home/.config/opencode/themes/`) and plugins (`home/.config/opencode/plugins/`) are copied; the rest of `~/.config/opencode/` stays excluded.
 
 ## Start a machine
 
@@ -80,6 +80,8 @@ home/.pi/agent/skills/       -> ~/.pi/agent/skills/
 ```
 
 Hunk uses the `milos-dark` theme in `home/.config/hunk/config.toml`. Its interface and syntax colors come from `home/.config/zed/themes/milos-dark.json`. Diff backgrounds blend the added and deleted colors with the editor background because Hunk requires six-digit hex colors. The theme inherits unspecified syntax scopes from `github-dark-default`. See the [Hunk theme documentation](https://www.hunk.dev/docs/configure/themes/).
+
+OpenCode uses the same palette. `home/.config/opencode/themes/milos.json` is the terminal theme, selected with `/themes` or `theme.name` in `cli.json`. `home/.config/opencode/plugins/milos-theme/` is a GUI plugin that registers the desktop theme under **Settings → Appearance → Theme**; rebuild its `dist/gui-experimental.cjs` with `bun install && bun run build` after editing `src/milos.json`.
 
 Run `./setup copy --dry-run`, then `./setup copy` when you want to apply these files. Local changes are not copied back. If a local edit should become part of the starter, copy it into the repository yourself and review the diff.
 
