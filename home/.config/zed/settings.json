@@ -185,7 +185,11 @@
     "Markdown": {
       "soft_wrap": "preferred_line_length",
       "preferred_line_length": 120,
-      "show_wrap_guides": false
+      "show_wrap_guides": false,
+      "format_on_save": "off"
+    },
+    "MDX": {
+      "format_on_save": "off"
     }
   },
 

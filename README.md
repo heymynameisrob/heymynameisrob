@@ -10,14 +10,23 @@ Personal macOS and Pi machine starter. Use this repository to install packages a
 ├── setup.sh                  Compatibility wrapper for setup init
 ├── home/                     Mirrors the home directory
 │   ├── .config/              Application configuration
-│   ├── .pi/agent/            Pi package, extensions, skills, prompts, and themes
+│   ├── AGENTS.md             Shared agent instructions (Pi and OpenCode)
+│   ├── mcp.json              Shared MCP servers (Pi and OpenCode)
+│   ├── skills/               Shared skills
+│   ├── themes/{pi,opencode}/ Agent themes
+│   ├── .pi/agent/            Pi package.json and lockfile
+│   ├── plugins/pi/           Pi extensions and prompts
+│   ├── plugins/opencode/     OpenCode plugins
 │   └── .gitconfig
+├── agent-setup.mjs           Installs agent configuration
 └── packages/Brewfile         Homebrew packages and applications
 ```
 
-The former `pi-config` package is stored at `home/.pi/agent/`. Pi dependencies and installed resources belong in the local `~/.pi/agent`, not in this repository. Authentication, sessions, logs, caches, and other generated Pi state must not be committed.
+`node agent-setup.mjs` (or `setup agents`) installs the agent configuration. Skills and `AGENTS.md` are copied to `~/.agents/` and symlinked into `~/.pi/agent/` and `~/.config/opencode/`. Plugins and themes are copied to each tool, replacing same-named entries. Servers in `home/mcp.json` are added to `~/.pi/agent/mcp.json` and `opencode.json`; existing entries are left alone. A server can set `pi` or `opencode` keys to override its fields for that tool.
 
-The active OpenCode configuration file remains excluded because it contains a local credential. `examples/opencode.json` is a sanitized reference that reads `CONTEXT7_API_KEY` from the environment. OpenCode themes (`home/.config/opencode/themes/`) and plugins (`home/.config/opencode/plugins/`) are copied; the rest of `~/.config/opencode/` stays excluded.
+The Pi package manifest stays at `home/.pi/agent/package.json` and is copied by `setup copy`; its extensions and prompts live in `home/plugins/pi/`. Pi dependencies and installed resources belong in the local `~/.pi/agent`, not in this repository. Authentication, sessions, logs, caches, and other generated Pi state must not be committed.
+
+The active OpenCode configuration file remains excluded because it contains a local credential. `examples/opencode.json` is a sanitized reference that reads `CONTEXT7_API_KEY` from the environment. The rest of `~/.config/opencode/` stays excluded.
 
 ## Start a machine
 
@@ -76,12 +85,11 @@ Place a regular file under `home/` at the same relative path that it uses under 
 home/.config/hunk/config.toml -> ~/.config/hunk/config.toml
 home/.config/ghostty/config  -> ~/.config/ghostty/config
 home/.config/zed/keymap.json -> ~/.config/zed/keymap.json
-home/.pi/agent/skills/       -> ~/.pi/agent/skills/
 ```
 
 Hunk uses the `milos-dark` theme in `home/.config/hunk/config.toml`. Its interface and syntax colors come from `home/.config/zed/themes/milos-dark.json`. Diff backgrounds blend the added and deleted colors with the editor background because Hunk requires six-digit hex colors. The theme inherits unspecified syntax scopes from `github-dark-default`. See the [Hunk theme documentation](https://www.hunk.dev/docs/configure/themes/).
 
-OpenCode uses the same palette. `home/.config/opencode/themes/milos.json` is the terminal theme, selected with `/themes` or `theme.name` in `cli.json`. `home/.config/opencode/plugins/milos-theme/` is a GUI plugin that registers the desktop theme under **Settings → Appearance → Theme**; rebuild its `dist/gui-experimental.cjs` with `bun install && bun run build` after editing `src/milos.json`.
+OpenCode uses the same palette. `home/themes/opencode/milos.json` is the terminal theme, selected with `/themes` or `theme.name` in `cli.json`. `home/plugins/opencode/milos-theme/` is a GUI plugin that registers the desktop theme under **Settings → Appearance → Theme**; rebuild its `dist/gui-experimental.cjs` with `bun install && bun run build` after editing `src/milos.json`.
 
 Run `./setup copy --dry-run`, then `./setup copy` when you want to apply these files. Local changes are not copied back. If a local edit should become part of the starter, copy it into the repository yourself and review the diff.
 

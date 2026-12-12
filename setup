@@ -41,17 +41,12 @@ end
 
 def excluded?(relative)
   parts = relative.split('/')
-  # The desktop theme plugin ships its built bundle, so keep that one dist directory.
-  desktop_plugin = relative.start_with?('.config/opencode/plugins/')
-  return true if parts.any? { |part| %w[node_modules .git .cache cache caches logs sessions history mcp-auth .next build coverage].include?(part) }
-  return true if parts.include?('dist') && !desktop_plugin
+  # Agent configuration is installed by agent-setup.mjs.
+  return true if %w[skills themes plugins AGENTS.md mcp.json].include?(parts[0])
+  return true if parts.any? { |part| %w[node_modules .git .cache cache caches logs sessions history mcp-auth .next build coverage dist].include?(part) }
   return true if parts.any? { |part| part.start_with?('.env') || part.match?(/backup|\.bak$|\.old$|\.log$|\.db(?:-shm|-wal)?$|\.sw[op]$|~$/i) }
   return true if %w[.DS_Store .npmrc auth.json mcp-auth.json mcp-cache.json mcp-npx-cache.json credentials.json].include?(parts.last)
   return true if parts.last.match?(/\.(pem|key|p12|pfx)$/i)
-  # OpenCode themes and plugins are safe to copy; the rest of its configuration holds credentials.
-  if relative == '.config/opencode' || (parts[0] == '.config' && parts[1] == 'opencode' && %w[themes plugins].include?(parts[2]))
-    return false
-  end
   return true if relative == '.zshrc' || relative.start_with?('.ssh/', '.claude/', '.config/opencode/', '.config/zed/prompts/', '.pi/todos/')
   relative == '.pi/agent/settings.json'
 end
@@ -197,6 +192,11 @@ function command_copy() {
 	local_configuration copy "${1:-}"
 }
 
+function command_agents() {
+	require_command node
+	node "$DOTFILES_DIR/agent-setup.mjs"
+}
+
 function command_packages() {
 	require_command brew
 	brew bundle --file "$BREWFILE"
@@ -241,6 +241,7 @@ function command_doctor() {
 function command_init() {
 	command_packages
 	command_copy
+	command_agents
 	command_pi
 	command_doctor
 }
@@ -252,6 +253,7 @@ function print_help() {
 		'Commands:' \
 		'  init             Install packages, copy configuration, and configure local Pi' \
 		'  copy [--dry-run] Copy home/ files; overwrite matching files, preserve other files' \
+		'  agents           Install skills, AGENTS.md, MCP, plugins, and themes for Pi and OpenCode' \
 		'  packages         Install packages from packages/Brewfile' \
 		'  pi               Install and register Pi dependencies in ~/.pi/agent' \
 		'  doctor           Check tools, old Pi paths, and local Pi files' \
@@ -268,6 +270,7 @@ function main() {
 	[[ "$#" -le 1 ]] || fail "Unexpected arguments for $command_name"
 	case "$command_name" in
 		init) command_init ;;
+		agents) command_agents ;;
 		packages) command_packages ;;
 		pi) command_pi ;;
 		doctor) command_doctor ;;

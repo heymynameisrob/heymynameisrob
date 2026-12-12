@@ -45,13 +45,13 @@ home/.pi/agent/settings.json
 home/.pi/agent/*.db
 home/.pi/agent/*.db-shm
 home/.pi/agent/*.db-wal
-home/.pi/agent/**/*.log
-home/.pi/agent/skills/check-pr-comments/
-home/.pi/agent/skills/codebase-context/
-home/.pi/agent/skills/cubic-loop/
-home/.pi/agent/skills/handle-codebase-scan/
-home/.pi/agent/skills/review-patterns/
-home/.pi/agent/skills/run-review/
+home/plugins/pi/**/*.log
+home/skills/check-pr-comments/
+home/skills/codebase-context/
+home/skills/cubic-loop/
+home/skills/handle-codebase-scan/
+home/skills/review-patterns/
+home/skills/run-review/
 home/.pi/todos/
 
 /home/.zshrc
