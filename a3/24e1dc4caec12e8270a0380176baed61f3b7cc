@@ -1,0 +1,18 @@
+home/AGENTS.md
+  h_f8b427917eda26 17-21,24,35
+home/GLOSSARY.md
+  h_f8b427917eda26 15,19,21,23,25,30,32
+home/skills/ts-anti-slop/SKILL.md
+  h_f8b427917eda26 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a324e1dc4caec12e8270a0380176baed61f3b7cc",
+  "prompts": {},
+  "humans": {
+    "h_f8b427917eda26": {
+      "author": "heymynameisrob <robhough180@gmail.com>"
+    }
+  }
+}
